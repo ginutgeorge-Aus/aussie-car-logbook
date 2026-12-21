@@ -24,7 +24,7 @@ export type FuelStats = {
 };
 
 /** More than this between two fills suggests a fill that was never logged (heuristic, not a tax rule). */
-export const LONG_GAP_KM = 1500;
+export const LONG_GAP_KM = 1000;
 
 /** Date order, then odometer, so same-day fills stay in driving order. */
 function sortFills(fills: FuelFill[]): FuelFill[] {

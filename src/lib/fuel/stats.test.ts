@@ -67,9 +67,9 @@ describe("odometerWarnings", () => {
     expect(w).toEqual([{ kind: "backwards", date: "2026-07-10", fromKm: 5000, toKm: 4000 }]);
   });
 
-  it("flags a gap over 1500 km as a likely missed fill, but not exactly 1500", () => {
-    expect(odometerWarnings([fill("2026-07-01", 1, null, 0), fill("2026-07-10", 1, null, 1500)])).toEqual([]);
-    const w = odometerWarnings([fill("2026-07-01", 1, null, 0), fill("2026-07-10", 1, null, 1501)]);
+  it("flags a gap over 1000 km as a likely missed fill, but not exactly 1000", () => {
+    expect(odometerWarnings([fill("2026-07-01", 1, null, 0), fill("2026-07-10", 1, null, 1000)])).toEqual([]);
+    const w = odometerWarnings([fill("2026-07-01", 1, null, 0), fill("2026-07-10", 1, null, 1001)]);
     expect(w[0].kind).toBe("long-gap");
   });
 
