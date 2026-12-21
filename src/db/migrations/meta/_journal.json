@@ -57,6 +57,13 @@
       "when": 1792818709332,
       "tag": "0007_vehicle_engine_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797894781313,
+      "tag": "0008_fuel_stats_columns",
+      "breakpoints": true
     }
   ]
 }

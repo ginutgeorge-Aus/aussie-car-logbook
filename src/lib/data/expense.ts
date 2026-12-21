@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { expense, vehicle } from "@/db/schema";
 import { deleteReceipt } from "@/lib/data/receipts";
+import type { FuelFill } from "@/lib/fuel/stats";
 import type { ExpenseInput } from "@/lib/expenses/parse";
 
 export type ExpenseRow = typeof expense.$inferSelect;
@@ -63,4 +64,13 @@ export async function deleteExpense(id: number): Promise<void> {
   const key = rows[0]?.receiptKey;
   // Best-effort: the row is already gone, so a failed R2 delete must not report failure.
   if (key) await deleteReceipt(key).catch(() => {});
+}
+
+/** Fuel expenses reduced to what the fuel stats need. */
+export async function listFuelFills(): Promise<FuelFill[]> {
+  const db = await getDb();
+  return db
+    .select({ date: expense.date, amountInclCents: expense.amountInclCents, litresMl: expense.litresMl, odometerKm: expense.odometerKm })
+    .from(expense)
+    .where(eq(expense.category, "fuel"));
 }

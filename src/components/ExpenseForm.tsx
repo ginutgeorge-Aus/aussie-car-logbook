@@ -5,6 +5,7 @@ import { createExpenseAction } from "@/lib/actions";
 import { compressReceipt } from "@/lib/image/compress";
 import { EXPENSE_CATEGORIES } from "@/lib/expenses/categories";
 import { FieldError, FormError, useFieldErrors } from "@/components/FieldError";
+import { FuelFields } from "@/components/FuelFields";
 import { CameraIcon, PlusIcon } from "@/components/icons";
 import { btnPrimary, btnSecondary, cardCls, eyebrowCls, inputCls, labelCls } from "@/components/ui";
 import { useFormSubmit } from "@/components/useFormSubmit";
@@ -128,6 +129,7 @@ export function ExpenseForm() {
             <input {...fe("gst").input} name="gst" type="number" step="0.01" min="0" inputMode="decimal" value={gst} onChange={(e) => setGst(e.target.value)} placeholder={autoGst} disabled={gstFree} className={`${inputCls} font-mono`} />
             <FieldError {...fe("gst").error} />
           </label>
+          {category === "fuel" ? <FuelFields errors={errs} /> : null}
           <label className="flex flex-col gap-1.5">
             <span className={labelCls}>Vendor</span>
             <input name="vendor" value={vendor} onChange={(e) => setVendor(e.target.value)} className={inputCls} />
