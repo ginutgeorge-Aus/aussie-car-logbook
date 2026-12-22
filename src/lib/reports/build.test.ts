@@ -13,7 +13,7 @@ const trip = (over: Partial<TripRow>): TripRow => ({
 const expense = (over: Partial<ExpenseRow>): ExpenseRow => ({
   id: 1, vehicleId: 1, date: "2024-08-01", category: "fuel",
   amountInclCents: 11000, gstCents: 1000, vendor: null, abn: null, taxInvoice: true, receiptKey: null,
-  notes: null, ocrRaw: null, ...over,
+  notes: null, litresMl: null, odometerKm: null, ocrRaw: null, ...over,
 });
 
 /** A 12-week-plus logbook covering the default 2024-08-01 trip date. */

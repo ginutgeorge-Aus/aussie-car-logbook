@@ -16,7 +16,26 @@ export type ExpenseInput = {
   abn: string | null;
   taxInvoice: boolean;
   notes: string | null;
+  litresMl: number | null;
+  odometerKm: number | null;
 };
+
+/** Optional litres: blank → null; a positive decimal → millilitres (integer, no float error). */
+function parseLitres(raw: string): { litresMl: number | null; error?: string } {
+  if (raw === "") return { litresMl: null };
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return { litresMl: null, error: "Enter litres as a number, e.g. 42.5." };
+  const [whole, frac = ""] = raw.split(".");
+  const ml = Number(whole || "0") * 1000 + Number((frac + "000").slice(0, 3)) + ((frac[3] ?? "0") >= "5" ? 1 : 0);
+  if (!Number.isSafeInteger(ml) || ml <= 0) return { litresMl: null, error: "Litres must be greater than 0." };
+  return { litresMl: ml };
+}
+
+/** Optional odometer: blank → null; otherwise a whole number of km. */
+function parseOdometer(raw: string): { odometerKm: number | null; error?: string } {
+  if (raw === "") return { odometerKm: null };
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) return { odometerKm: null, error: "Enter the odometer as whole km." };
+  return { odometerKm: Number(raw) };
+}
 
 function str(fd: FormData, key: string): string {
   return (fd.get(key) ?? "").toString().trim();
@@ -88,10 +107,16 @@ export function parseExpenseForm(fd: FormData): ParseResult<ExpenseInput> {
   if (abnError) errors.abn = abnError;
   const taxInvoice = str(fd, "taxInvoice") === "on";
   const notes = str(fd, "notes") || null;
+  // Fuel-only fields: ignored for any other category so stale hidden values can't leak in.
+  const isFuel = category === "fuel";
+  const litres = isFuel ? parseLitres(str(fd, "litres")) : { litresMl: null };
+  if ("error" in litres && litres.error) errors.litres = litres.error;
+  const odo = isFuel ? parseOdometer(str(fd, "odometerKm")) : { odometerKm: null };
+  if ("error" in odo && odo.error) errors.odometerKm = odo.error;
 
   if (Object.keys(errors).length > 0) return { ok: false, fieldErrors: errors };
   return {
     ok: true,
-    value: { date, category: category as ExpenseCategory, amountInclCents, gstCents, vendor, abn, taxInvoice, notes },
+    value: { date, category: category as ExpenseCategory, amountInclCents, gstCents, vendor, abn, taxInvoice, notes, litresMl: litres.litresMl, odometerKm: odo.odometerKm },
   };
 }
