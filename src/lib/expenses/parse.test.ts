@@ -23,7 +23,39 @@ describe("parseExpenseForm", () => {
       abn: null,
       taxInvoice: false,
       notes: null,
+      litresMl: null,
+      odometerKm: null,
     });
+  });
+
+  it("parses litres to millilitres and odometer to km on a fuel expense", () => {
+    const r = parseExpenseForm(fd({ ...base, litres: "42.5", odometerKm: "12345" }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.litresMl).toBe(42500);
+    expect(r.value.odometerKm).toBe(12345);
+  });
+
+  it("drops litres and odometer when the category is not fuel", () => {
+    const r = parseExpenseForm(fd({ ...base, category: "service", litres: "42.5", odometerKm: "12345" }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.litresMl).toBeNull();
+    expect(r.value.odometerKm).toBeNull();
+  });
+
+  it.each([["0"], ["-5"], ["abc"], ["1e3"]])("rejects litres %s", (litres) => {
+    const r = parseExpenseForm(fd({ ...base, litres }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.fieldErrors.litres).toBeTruthy();
+  });
+
+  it.each([["12.5"], ["-1"], ["x"]])("rejects odometer %s", (odometerKm) => {
+    const r = parseExpenseForm(fd({ ...base, odometerKm }));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.fieldErrors.odometerKm).toBeTruthy();
   });
 
   it("normalises a valid ABN and reads the tax-invoice checkbox", () => {
