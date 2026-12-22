@@ -9,7 +9,7 @@ import { createTrip, updateTrip, deleteTrip } from "@/lib/data/trip";
 import type { ActionResult } from "@/lib/logbook/types";
 import { parseExpenseForm } from "@/lib/expenses/parse";
 import { putReceipt } from "@/lib/data/receipts";
-import { createExpense, updateExpense, deleteExpense } from "@/lib/data/expense";
+import { createExpense, updateExpense, deleteExpense, markTaxInvoiceHeld } from "@/lib/data/expense";
 import { getVehicle } from "@/lib/data/vehicle";
 import { parseSettingsForm } from "@/lib/settings/parse";
 import { updateSettings } from "@/lib/data/settings";
@@ -208,6 +208,22 @@ export async function updateExpenseAction(id: number, _prev: ActionResult, fd: F
       });
     }
     await updateExpense(id, parsed.value, receiptKey);
+  } catch (e) {
+    return failure(e);
+  }
+  revalidateAll("/expenses");
+  return { ok: true };
+}
+
+/**
+ * Marks "tax invoice held" on every expense id posted (repeated `id` fields).
+ * Used by the fix list for one row or all rows; ids are capped to keep the D1 query small.
+ */
+export async function markTaxInvoiceHeldAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const ids = fd.getAll("id").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  if (ids.length === 0 || ids.length > 90) return { ok: false, error: "Invalid expense selection." };
+  try {
+    await markTaxInvoiceHeld(ids);
   } catch (e) {
     return failure(e);
   }
