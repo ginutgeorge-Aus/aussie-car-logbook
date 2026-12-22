@@ -6,7 +6,7 @@ function warningText(w: OdometerWarning): string {
   const when = humanDate(w.date, { withYear: true });
   return w.kind === "backwards"
     ? `${when}: odometer went backwards (${w.fromKm.toLocaleString("en-AU")} → ${w.toKm.toLocaleString("en-AU")} km). Check the reading.`
-    : `${when}: ${(w.toKm - w.fromKm).toLocaleString("en-AU")} km since the last fill. A fill may be missing.`;
+    : `${when}: ${(w.toKm - w.fromKm).toLocaleString("en-AU")} km since the last recorded odometer reading. A fill may be missing, or a fill in between may have no reading.`;
 }
 
 /** Fuel stats for the vehicle page: totals, cost per km, L/100km and odometer warnings. Not used for tax. */

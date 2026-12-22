@@ -23,7 +23,7 @@ export type ExpenseInput = {
 /** Optional litres: blank → null; a positive decimal → millilitres (integer, no float error). */
 function parseLitres(raw: string): { litresMl: number | null; error?: string } {
   if (raw === "") return { litresMl: null };
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) return { litresMl: null, error: "Enter litres as a number, e.g. 42.5." };
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return { litresMl: null, error: "Enter litres as a number, e.g. 42.5." };
   const [whole, frac = ""] = raw.split(".");
   const ml = Number(whole || "0") * 1000 + Number((frac + "000").slice(0, 3)) + ((frac[3] ?? "0") >= "5" ? 1 : 0);
   if (!Number.isSafeInteger(ml) || ml <= 0) return { litresMl: null, error: "Litres must be greater than 0." };

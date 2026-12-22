@@ -64,11 +64,11 @@ describe("computeFuelStats", () => {
 });
 
 describe("computeFuelStats edge cases", () => {
-  it("rounds litres per 100 km to 1 dp (9.9995 L/100km -> 10)", () => {
-    // 49.9975 L over 500 km = 9.9995 L/100km
+  it("rounds litres per 100 km half-up at 1 dp (9.95 L/100km -> 10)", () => {
+    // 49,750 mL over 500 km = 9.95 L/100km exactly, the real rounding boundary
     const s = computeFuelStats([
       { ...fill("2026-07-01", 100, 10, 1000) },
-      { ...fill("2026-07-20", 100, null, 1500), litresMl: 49997.5 },
+      { ...fill("2026-07-20", 100, null, 1500), litresMl: 49750 },
     ]);
     expect(s.litresPer100Km).toBe(10);
   });
