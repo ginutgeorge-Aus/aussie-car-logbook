@@ -70,7 +70,7 @@ export async function deleteExpense(id: number): Promise<void> {
 export async function listFuelFills(): Promise<FuelFill[]> {
   const db = await getDb();
   return db
-    .select({ date: expense.date, amountInclCents: expense.amountInclCents, litresMl: expense.litresMl, odometerKm: expense.odometerKm })
+    .select({ id: expense.id, date: expense.date, amountInclCents: expense.amountInclCents, litresMl: expense.litresMl, odometerKm: expense.odometerKm })
     .from(expense)
     .where(eq(expense.category, "fuel"));
 }

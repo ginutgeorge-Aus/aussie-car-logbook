@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { computeFuelStats, odometerWarnings, type FuelFill } from "@/lib/fuel/stats";
 
+let nextId = 1;
 const fill = (date: string, cents: number, litres: number | null, odo: number | null): FuelFill => ({
+  id: nextId++,
   date,
   amountInclCents: cents,
   litresMl: litres === null ? null : litres * 1000,
@@ -58,6 +60,41 @@ describe("computeFuelStats", () => {
       fill("2026-07-20", 5000, 25, 1500),
     ]);
     expect(s.costPerKmCents).toBe(20);
+  });
+});
+
+describe("computeFuelStats edge cases", () => {
+  it("rounds litres per 100 km to 1 dp (9.9995 L/100km -> 10)", () => {
+    // 49.9975 L over 500 km = 9.9995 L/100km
+    const s = computeFuelStats([
+      { ...fill("2026-07-01", 100, 10, 1000) },
+      { ...fill("2026-07-20", 100, null, 1500), litresMl: 49997.5 },
+    ]);
+    expect(s.litresPer100Km).toBe(10);
+  });
+
+  it("keeps same-day fills in entry order, so a backwards reading is flagged", () => {
+    const a = fill("2026-07-01", 1, null, 5000);
+    const b = fill("2026-07-01", 1, null, 4000); // entered second, lower reading
+    expect(odometerWarnings([b, a]).map((w) => w.kind)).toEqual(["backwards"]);
+  });
+
+  it("does not let a same-day fill with no reading jump ahead of one with a reading", () => {
+    const a = fill("2026-07-01", 1, null, 5000);
+    const none = fill("2026-07-01", 1, null, null);
+    const c = fill("2026-07-10", 1, null, 5200);
+    const s = computeFuelStats([c, none, a]);
+    expect(s.spanKm).toBe(200);
+    expect(s.warnings).toEqual([]);
+  });
+
+  it("reports reading count and the cost behind the ratios", () => {
+    const s = computeFuelStats([fill("2026-07-01", 9000, 45, 1000), fill("2026-07-20", 4000, 20, 1500)]);
+    expect(s.readingCount).toBe(2);
+    expect(s.spanCostCents).toBe(4000);
+    const bad = computeFuelStats([fill("2026-07-01", 9000, 45, 2000), fill("2026-07-20", 4000, 20, 1500)]);
+    expect(bad.readingCount).toBe(2);
+    expect(bad.spanCostCents).toBeNull();
   });
 });
 

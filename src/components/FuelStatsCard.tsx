@@ -26,10 +26,14 @@ export function FuelStatsCard({ fills }: { fills: FuelFill[] }) {
             <div><dt className="text-sm text-muted">Cost per km</dt><dd className="font-mono">{s.costPerKmCents === null ? none : `${s.costPerKmCents.toFixed(1)}¢`}</dd></div>
             <div><dt className="text-sm text-muted">L/100 km</dt><dd className="font-mono">{s.litresPer100Km === null ? none : s.litresPer100Km.toFixed(1)}</dd></div>
           </dl>
-          {s.spanKm === null ? (
+          {s.spanKm !== null && s.spanCostCents !== null ? (
+            <p className="mt-3 text-sm text-muted">
+              Cost per km and L/100 km use {s.spanKm.toLocaleString("en-AU")} km and the {formatMoney(s.spanCostCents)} of fuel bought after your first odometer reading, up to your last.
+            </p>
+          ) : s.readingCount < 2 ? (
             <p className="mt-3 text-sm text-muted">Record the odometer on at least two fuel expenses to see cost per km.</p>
           ) : (
-            <p className="mt-3 text-sm text-muted">Based on {s.spanKm.toLocaleString("en-AU")} km between your first and last odometer readings.</p>
+            <p className="mt-3 text-sm text-muted">Your last odometer reading is not above your first, so cost per km cannot be worked out. Check the readings.</p>
           )}
           {s.warnings.length > 0 ? (
             <ul className="mt-3 flex flex-col gap-1 text-sm text-danger">

@@ -40,13 +40,12 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
           </select>
           <FieldError {...fe("category").error} />
         </label>
-        {category === "fuel" ? (
-          <FuelFields
+        <FuelFields
+            hidden={category !== "fuel"}
             errors={errs}
             litres={expense.litresMl === null ? undefined : (expense.litresMl / 1000).toFixed(3)}
             odometerKm={expense.odometerKm === null ? undefined : String(expense.odometerKm)}
           />
-        ) : null}
         <label className="flex flex-col gap-1.5">
           <span className={labelCls}>Vendor</span>
           <input name="vendor" defaultValue={expense.vendor ?? ""} className={inputCls} />
