@@ -165,6 +165,22 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         </section>
       )}
 
+      <section aria-labelledby="export-h" className={`${cardCls} px-5 py-3 no-print`}>
+        <h3 id="export-h" className={`${eyebrowCls} py-2`}>Export FY {activeFy} for your tax agent</h3>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+          {[
+            ["expenses", "Expenses (CSV)"],
+            ["trips", "Trips (CSV)"],
+            ["bas", "BAS quarters (CSV)"],
+            ["receipts", "Receipts + CSVs (ZIP)"],
+          ].map(([type, label]) => (
+            <li key={type}>
+              <a href={`/export?type=${type}&fy=${activeFy}`} className="underline" download>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <p className="text-xs text-muted">Estimates for record-keeping. Confirm figures with your accountant.</p>
     </main>
   );
