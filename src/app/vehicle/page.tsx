@@ -1,5 +1,7 @@
 import { getVehicle } from "@/lib/data/vehicle";
 import { listVehicleFyOdometers } from "@/lib/data/vehicleFyOdometer";
+import { listFuelFills } from "@/lib/data/expense";
+import { FuelStatsCard } from "@/components/FuelStatsCard";
 import { VehicleForm } from "@/components/VehicleForm";
 import { VehicleFyOdometers } from "@/components/VehicleFyOdometers";
 import { PageHeader, cardCls, pageBase } from "@/components/ui";
@@ -15,6 +17,7 @@ const FY_OPTION_COUNT = 5;
 export default async function VehiclePage() {
   const vehicle = await getVehicle();
   const rows = vehicle ? await listVehicleFyOdometers() : [];
+  const fuelFills = vehicle ? await listFuelFills() : [];
   const currentFy = financialYear(todayIso()).label;
   const currentStart = Number(currentFy.slice(0, 4));
   const fyOptions = Array.from(
@@ -34,6 +37,7 @@ export default async function VehiclePage() {
           <VehicleFyOdometers rows={rows} fyOptions={fyOptions} defaultFy={currentFy} />
         </div>
       )}
+      {vehicle && <FuelStatsCard fills={fuelFills} />}
     </main>
   );
 }

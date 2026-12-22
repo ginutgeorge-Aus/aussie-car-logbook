@@ -63,6 +63,8 @@ export const expense = sqliteTable("expense", {
   taxInvoice: integer("tax_invoice", { mode: "boolean" }).notNull().default(false),
   receiptKey: text("receipt_key"), // R2 object key
   notes: text("notes"),
+  litresMl: integer("litres_ml"), // fuel bought, in millilitres; null = not recorded
+  odometerKm: integer("odometer_km"), // odometer at the fill (km); null = not recorded
   ocrRaw: text("ocr_raw"), // legacy (OCR removed); kept so migrations stay non-destructive
 });
 

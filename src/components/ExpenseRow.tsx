@@ -6,6 +6,7 @@ import { EXPENSE_CATEGORIES, categoryLabel } from "@/lib/expenses/categories";
 import { centsToDollars } from "@/lib/logbook/parse";
 import { formatMoney, humanDate } from "@/lib/format";
 import { FieldError, FormError, useFieldErrors } from "@/components/FieldError";
+import { FuelFields } from "@/components/FuelFields";
 import { useFormSubmit } from "@/components/useFormSubmit";
 import { btnDanger, btnGhost, btnPrimary, btnSecondary, inputCls, labelCls } from "@/components/ui";
 import type { ExpenseRow as ExpenseRowType } from "@/lib/data/expense";
@@ -22,6 +23,7 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
   const [taxInvoice, setTaxInvoice] = useState(expense.taxInvoice);
   const [invoiceTouched, setInvoiceTouched] = useState(false);
   const [amount, setAmount] = useState(centsToDollars(expense.amountInclCents));
+  const [category, setCategory] = useState(expense.category);
   return (
     <form method="post" onSubmit={onSubmit} aria-label={`Edit ${categoryLabel(expense.category)} expense`} className="flex flex-col gap-3 py-3">
       <input type="hidden" name="notes" value={expense.notes ?? ""} />
@@ -33,11 +35,17 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
         </label>
         <label className="flex flex-col gap-1.5">
           <span className={labelCls}>Category</span>
-          <select {...fe("category").input} name="category" defaultValue={expense.category} className={inputCls}>
+          <select {...fe("category").input} name="category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
             {EXPENSE_CATEGORIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
           </select>
           <FieldError {...fe("category").error} />
         </label>
+        <FuelFields
+            hidden={category !== "fuel"}
+            errors={errs}
+            litres={expense.litresMl === null ? undefined : (expense.litresMl / 1000).toFixed(3)}
+            odometerKm={expense.odometerKm === null ? undefined : String(expense.odometerKm)}
+          />
         <label className="flex flex-col gap-1.5">
           <span className={labelCls}>Vendor</span>
           <input name="vendor" defaultValue={expense.vendor ?? ""} className={inputCls} />
