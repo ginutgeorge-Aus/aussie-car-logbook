@@ -6,8 +6,8 @@ export type Reminder = { id: string; text: string; href?: string };
 /** Days of warning before a date-driven reminder (closing odometer, BAS due date). */
 const LEAD_DAYS = 14;
 
+/**
  * Quarterly BAS lodgment due dates (month-day): Jul–Sep 28 Oct, Oct–Dec 28 Feb, Jan–Mar 28 Apr, Apr–Jun 28 Jul.
- * Quarterly BAS lodgment due dates (month-day), 28 days after each quarter ends.
  * Source: https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas
  * Dates assume self-lodgment; a tax agent may get extra time.
  */
