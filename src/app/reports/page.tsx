@@ -113,10 +113,13 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
                 <p className="mt-1 text-muted">
                   The deduction still uses the GST-exclusive amount. Get the tax invoice and claim the credit within 4 years of the BAS due date for this quarter, or it lapses.
                 </p>
+                <p className="mt-1">
+                  <a href="/expenses?filter=needs-invoice" className="underline">Fix these on the expenses page</a>
+                </p>
                 <ul className="mt-1 text-muted">
                   {q.needsTaxInvoice.map((e) => (
                     <li key={e.id}>
-                      <a href="/expenses" className="underline">
+                      <a href="/expenses?filter=needs-invoice" className="underline">
                         {humanDate(e.date, { withYear: true })} · {e.vendor ?? "Unknown vendor"} · {formatMoney(e.amountInclCents)}
                       </a>
                     </li>
