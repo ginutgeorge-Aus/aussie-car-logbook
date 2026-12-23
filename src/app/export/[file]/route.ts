@@ -7,6 +7,7 @@ import { listVehicleFyOdometers } from "@/lib/data/vehicleFyOdometer";
 import { getReceipt } from "@/lib/data/receipts";
 import { financialYear, fyLabelOr } from "@/lib/tax";
 import { todayIso } from "@/lib/today";
+import { logbookFyLabels } from "@/lib/logbook/compute";
 import { buildFyReport } from "@/lib/reports/build";
 import { basCsv, expensesCsv, receiptZipPath, tripsCsv } from "@/lib/export/build";
 import { zipStream, type ZipEntry } from "@/lib/export/zip";
@@ -50,7 +51,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
     const today = todayIso();
     const labels = fy
       ? [fy]
-      : Array.from(new Set(expenses.map((e) => financialYear(e.date).label)));
+      : Array.from(
+          new Set([
+            ...expenses.map((e) => financialYear(e.date).label),
+            ...trips.map((t) => financialYear(t.date).label),
+            ...logbookFyLabels(logbookPeriods, financialYear(today).label),
+            // The car-purchase GST credit lands in the purchase FY even with no expenses.
+            ...(vehicle?.purchaseDate ? [financialYear(vehicle.purchaseDate).label] : []),
+          ]),
+        );
     const reports = labels.map((fyLabel) =>
       buildFyReport({ trips, expenses, vehicle, settings, logbookPeriods, fyOdometers, fyLabel, today }),
     );
