@@ -29,3 +29,8 @@ test("BAS due-date reminder only for GST-registered, within 14 days", () => {
   expect(ids("2026-12-30", [], true)).toEqual([]);
   expect(ids("2027-02-20", [], true)).toEqual(["bas-2027-02-28"]);
 });
+
+test("Jan–Mar BAS is due 28 April", () => {
+  expect(ids("2027-04-20", [], true)).toEqual(["bas-2027-04-28"]);
+  expect(ids("2027-05-20", [], true)).toEqual([]);
+});

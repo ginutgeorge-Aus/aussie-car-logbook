@@ -13,7 +13,7 @@ const LEAD_DAYS = 14;
  */
 const BAS_DUE: { month: number; day: number; label: string }[] = [
   { month: 2, day: 28, label: "Oct–Dec" },
-  { month: 5, day: 28, label: "Jan–Mar" },
+  { month: 4, day: 28, label: "Jan–Mar" },
   { month: 7, day: 28, label: "Apr–Jun" },
   { month: 10, day: 28, label: "Jul–Sep" },
 ];
