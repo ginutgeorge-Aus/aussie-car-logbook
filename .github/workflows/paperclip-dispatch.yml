@@ -1,0 +1,43 @@
+name: Paperclip dispatch
+
+# When an issue gets the `agent:ok` label, hand it to the Paperclip Builder
+# agent through its routine webhook. Needs repo secrets PAPERCLIP_WEBHOOK_URL
+# and PAPERCLIP_WEBHOOK_SECRET. No secrets set = job skips quietly.
+# Manual run: pass an issue number to (re)send one issue.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to send
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'agent:ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      WEBHOOK_URL: ${{ secrets.PAPERCLIP_WEBHOOK_URL }}
+      WEBHOOK_SECRET: ${{ secrets.PAPERCLIP_WEBHOOK_SECRET }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number || inputs.issue }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Send issue to Paperclip
+        run: |
+          if [ -z "$WEBHOOK_URL" ] || [ -z "$WEBHOOK_SECRET" ]; then
+            echo "Paperclip secrets not set, skipping"; exit 0
+          fi
+          # Read the issue via the API so untrusted text never touches the shell.
+          gh api "repos/$REPO/issues/$NUMBER" \
+            | jq '{payload: {repo: env.REPO, issue: .number, title: .title, url: .html_url, body: .body}}' \
+            > body.json
+          curl --fail-with-body -sS -X POST "$WEBHOOK_URL" \
+            -H "Authorization: Bearer $WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            --data @body.json
