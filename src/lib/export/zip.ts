@@ -21,6 +21,9 @@ export function crc32(data: Uint8Array, crc = 0): number {
   return ~c >>> 0;
 }
 
+const ZIP32_MAX = 0xffffffff;
+const ZIP32_MAX_ENTRIES = 0xffff;
+
 export type ZipEntry = { name: string; data: Uint8Array | ReadableStream<Uint8Array> };
 
 function dosDateTime(d: Date): { time: number; date: number } {
@@ -48,6 +51,7 @@ export function zipStream(entries: AsyncIterable<ZipEntry>, now: Date = new Date
   let offset = 0;
   let count = 0;
   let done = false;
+  let activeReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
 
   const emit = (ctl: ReadableStreamDefaultController<Uint8Array>, chunk: Uint8Array) => {
     ctl.enqueue(chunk);
@@ -61,6 +65,12 @@ export function zipStream(entries: AsyncIterable<ZipEntry>, now: Date = new Date
       if (next.done) {
         const cdStart = offset;
         let cdSize = 0;
+        for (const c of central) cdSize += c.length;
+        // No ZIP64: fail loudly rather than silently wrapping 32/16-bit fields.
+        if (count > ZIP32_MAX_ENTRIES || cdStart + cdSize + 22 > ZIP32_MAX) {
+          throw new Error("ZIP32 limit exceeded");
+        }
+        cdSize = 0;
         for (const c of central) {
           emit(ctl, c);
           cdSize += c.length;
@@ -79,6 +89,7 @@ export function zipStream(entries: AsyncIterable<ZipEntry>, now: Date = new Date
       const { name, data } = next.value;
       const nameBytes = enc.encode(name);
       const localOffset = offset;
+      if (count >= ZIP32_MAX_ENTRIES || localOffset > ZIP32_MAX) throw new Error("ZIP32 limit exceeded");
       const local = header(30 + nameBytes.length);
       local.view.setUint32(0, 0x04034b50, true);
       local.view.setUint16(4, 20, true);
@@ -99,10 +110,17 @@ export function zipStream(entries: AsyncIterable<ZipEntry>, now: Date = new Date
       if (data instanceof Uint8Array) write(data);
       else {
         const reader = data.getReader();
-        for (;;) {
-          const r = await reader.read();
-          if (r.done) break;
-          write(r.value);
+        activeReader = reader;
+        try {
+          for (;;) {
+            const r = await reader.read();
+            if (r.done) break;
+            write(r.value);
+            if (offset > ZIP32_MAX) throw new Error("ZIP32 limit exceeded");
+          }
+        } finally {
+          activeReader = null;
+          reader.releaseLock();
         }
       }
 
@@ -128,6 +146,14 @@ export function zipStream(entries: AsyncIterable<ZipEntry>, now: Date = new Date
       cd.bytes.set(nameBytes, 46);
       central.push(cd.bytes);
       count++;
+    },
+    async cancel(reason) {
+      done = true;
+      try {
+        await activeReader?.cancel(reason);
+      } finally {
+        await iter.return?.();
+      }
     },
   });
 }

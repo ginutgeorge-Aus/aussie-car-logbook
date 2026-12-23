@@ -99,6 +99,25 @@ describe("zip", () => {
     const buf = new Uint8Array(await new Response(zipStream(none())).arrayBuffer());
     expect(buf.length).toBe(22);
   });
+  test("cancelling the download cancels the active receipt reader", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        c.enqueue(new Uint8Array(4));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    async function* gen(): AsyncGenerator<ZipEntry> {
+      yield { name: "a.bin", data: body };
+    }
+    const reader = zipStream(gen()).getReader();
+    await reader.read();
+    await reader.read();
+    await reader.cancel();
+    expect(cancelled).toBe(true);
+  });
 });
 
 describe("exportFyLabels", () => {
