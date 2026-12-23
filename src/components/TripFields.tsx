@@ -10,10 +10,16 @@ import type { TripRow } from "@/lib/logbook/types";
 export function TripFields({
   trip,
   defaultDate,
+  defaultOdoStart,
+  purposeListId,
   errs,
 }: {
   trip?: TripRow;
   defaultDate?: string;
+  /** Carry-over odometer start (add form only); ignored when editing a `trip`. */
+  defaultOdoStart?: number;
+  /** id of a `<datalist>` of remembered reasons to autocomplete from. */
+  purposeListId?: string;
   errs: Record<string, string>;
 }) {
   const fe = useFieldErrors(errs);
@@ -31,7 +37,7 @@ export function TripFields({
       </label>
       <label className="flex flex-col gap-1.5">
         <span className={labelCls}>Odo start (km)</span>
-        <input {...fe("odoStart").input} name="odoStart" type="number" min="0" inputMode="numeric" defaultValue={trip?.odoStart} className={`${inputCls} font-mono`} />
+        <input {...fe("odoStart").input} name="odoStart" type="number" min="0" inputMode="numeric" defaultValue={trip?.odoStart ?? defaultOdoStart} className={`${inputCls} font-mono`} />
         <FieldError {...fe("odoStart").error} />
       </label>
       <label className="flex flex-col gap-1.5">
@@ -41,7 +47,7 @@ export function TripFields({
       </label>
       <label className="col-span-2 md:col-span-4 flex flex-col gap-1.5">
         <span className={labelCls}>Reason for the trip</span>
-        <input {...fe("purpose").input} name="purpose" defaultValue={trip?.purpose ?? ""} placeholder="e.g. Client site — Cardiff" className={inputCls} />
+        <input {...fe("purpose").input} name="purpose" list={purposeListId} autoComplete="off" defaultValue={trip?.purpose ?? ""} placeholder="e.g. Client site — Cardiff" className={inputCls} />
         <FieldError {...fe("purpose").error} />
         <span className="text-xs text-muted">Required for business trips (ATO). Leave the end date blank if the trip ends the same day.</span>
       </label>
