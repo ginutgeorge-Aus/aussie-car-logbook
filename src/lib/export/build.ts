@@ -115,5 +115,5 @@ export function exportFyLabels(input: {
       ...logbookFyLabels(logbookPeriods, currentFy),
       ...(vehicle?.purchaseDate ? [financialYear(vehicle.purchaseDate).label] : []),
     ]),
-  ).sort();
+  ).sort((a, b) => a.localeCompare(b));
 }
