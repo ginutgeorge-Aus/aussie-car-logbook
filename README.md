@@ -11,9 +11,9 @@ expects for your logbook period.
 
 > ⚠️ **Beta — use with caution.** This project is **100% AI-coded**
 > (see [Built with Claude](#-built-with-claude--100-ai-coded)). It has tagged
-> releases and a tested tax engine, but is not yet widely battle-tested. **Always double-check every figure before you
-> lodge anything with the ATO, and confirm with a registered tax agent.** Not
-> tax advice.
+> releases and a tested tax engine, but is not yet widely battle-tested.
+> **Always double-check every figure before you lodge anything with the ATO,
+> and confirm with a registered tax agent.** Not tax advice.
 
 ## 🤖 Built with Claude / 100% AI-coded
 

@@ -6,18 +6,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Users deploy tagged releases, not `main`.
 
-## [Unreleased]
-
-### Added
-- Fuel stats: litres, cost per km, and an odometer-gap check (#153).
-
-### Fixed
-- Link checker: ignore bot-blocked cloudflare.com (#133).
-
-### Dependencies
-- Overrides for vulnerable transitive dev dependencies (#136), plus routine
-  dependency updates (#114–#140).
-
 ## [0.4.1] — 2026-10-29
 
 Small fixes and dependency updates. No database migrations.
