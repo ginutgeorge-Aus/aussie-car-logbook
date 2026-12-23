@@ -1,6 +1,7 @@
 import { categoryLabel } from "@/lib/expenses/categories";
 import { basQuarter, financialYear } from "@/lib/tax";
-import { tripKm } from "@/lib/logbook/compute";
+import { logbookFyLabels, tripKm } from "@/lib/logbook/compute";
+import type { LogbookPeriodRow } from "@/lib/logbook/types";
 import type { FyReport } from "@/lib/reports/build";
 import { centsToDollars, toCsv } from "./csv";
 
@@ -90,4 +91,29 @@ export function basCsv(reports: FyReport[]): string {
       ]),
     );
   return toCsv(header, rows);
+}
+
+/**
+ * Every FY the all-years BAS export must cover: the same sources the Reports
+ * page lists (expenses, trips, logbook years, current FY) plus the car's
+ * purchase FY, whose GST credit lands there even with no expense rows.
+ */
+export function exportFyLabels(input: {
+  expenses: Array<{ date: string }>;
+  trips: Array<{ date: string }>;
+  logbookPeriods: LogbookPeriodRow[];
+  vehicle: { purchaseDate: string | null } | null;
+  today: string;
+}): string[] {
+  const { expenses, trips, logbookPeriods, vehicle, today } = input;
+  const currentFy = financialYear(today).label;
+  return Array.from(
+    new Set([
+      currentFy,
+      ...expenses.map((e) => financialYear(e.date).label),
+      ...trips.map((t) => financialYear(t.date).label),
+      ...logbookFyLabels(logbookPeriods, currentFy),
+      ...(vehicle?.purchaseDate ? [financialYear(vehicle.purchaseDate).label] : []),
+    ]),
+  ).sort();
 }

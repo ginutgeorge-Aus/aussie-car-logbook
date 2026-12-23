@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { centsToDollars, csvCell, toCsv } from "@/lib/export/csv";
-import { basCsv, expensesCsv, receiptZipPath, tripsCsv } from "@/lib/export/build";
+import { basCsv, exportFyLabels, expensesCsv, receiptZipPath, tripsCsv } from "@/lib/export/build";
 import { crc32, zipStream, type ZipEntry } from "@/lib/export/zip";
 import type { FyReport } from "@/lib/reports/build";
 
@@ -98,5 +98,23 @@ describe("zip", () => {
     async function* none(): AsyncGenerator<ZipEntry> {}
     const buf = new Uint8Array(await new Response(zipStream(none())).arrayBuffer());
     expect(buf.length).toBe(22);
+  });
+});
+
+describe("exportFyLabels", () => {
+  const base = { expenses: [], trips: [], logbookPeriods: [], vehicle: null, today: "2026-12-23" };
+  test("always includes the current FY", () => {
+    expect(exportFyLabels(base)).toEqual(["2026-27"]);
+  });
+  test("a year with only the car purchase is included", () => {
+    expect(exportFyLabels({ ...base, vehicle: { purchaseDate: "2023-09-01" } })).toEqual(["2023-24", "2026-27"]);
+  });
+  test("a trips-only year is included; duplicates collapse; sorted", () => {
+    const out = exportFyLabels({
+      ...base,
+      expenses: [{ date: "2025-08-10" }, { date: "2025-09-10" }],
+      trips: [{ date: "2024-01-05" }],
+    });
+    expect(out).toEqual(["2023-24", "2025-26", "2026-27"]);
   });
 });
