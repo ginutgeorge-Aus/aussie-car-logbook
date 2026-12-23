@@ -51,6 +51,26 @@ export function fyQuarters(fyLabel: string) {
   return ranges.map((r) => ({ ...r, label: `Q${r.quarter} ${fyLabel}` }));
 }
 
+/**
+ * Due date (ISO) to lodge and pay a quarterly BAS: 28 Oct (Q1), 28 Feb (Q2, the
+ * ATO's Christmas extension), 28 Apr (Q3), 28 Jul (Q4). The ATO moves a due date
+ * that falls on a weekend or public holiday to the next business day; this returns the nominal date.
+ * Source: https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas
+ *
+ * @param fyLabel FY label such as "2026-27".
+ * @param quarter BAS quarter 1-4 within that FY.
+ */
+export function basDueDate(fyLabel: string, quarter: 1 | 2 | 3 | 4): string {
+  const startYear = Number(fyLabel.slice(0, 4));
+  const due: Record<1 | 2 | 3 | 4, string> = {
+    1: `${startYear}-10-28`,
+    2: `${startYear + 1}-02-28`,
+    3: `${startYear + 1}-04-28`,
+    4: `${startYear + 1}-07-28`,
+  };
+  return due[quarter];
+}
+
 export function daysHeldInFy(dateISO: string, fyLabel: string): number {
   const startYear = Number(fyLabel.slice(0, 4));
   const fyStartISO = `${startYear}-07-01`;
