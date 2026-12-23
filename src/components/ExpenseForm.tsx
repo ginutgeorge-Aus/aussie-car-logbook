@@ -28,7 +28,7 @@ export function ExpenseForm() {
   const [vendor, setVendor] = useState("");
   const [gstFree, setGstFree] = useState(false);
   const [abn, setAbn] = useState("");
-  const [taxInvoice, setTaxInvoice] = useState(false);
+  const [taxInvoice, setTaxInvoice] = useState(true);
   const [invoiceTouched, setInvoiceTouched] = useState(false);
 
   // nosemgrep: glb-no-float-gst -- dollar-string preview only; saved GST is re-derived in cents server-side
@@ -50,7 +50,7 @@ export function ExpenseForm() {
     setVendor("");
     setGstFree(false);
     setAbn("");
-    setTaxInvoice(false);
+    setTaxInvoice(true);
     setInvoiceTouched(false);
     setHasFile(false);
     setPhotoMsg(null);
