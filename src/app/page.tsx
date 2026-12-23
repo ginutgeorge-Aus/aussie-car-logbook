@@ -10,6 +10,7 @@ import { financialYear } from "@/lib/tax";
 import { buildFyReport } from "@/lib/reports/build";
 import { formatKm, formatMoney, formatMoneyWhole, fyShort } from "@/lib/format";
 import { todayIso } from "@/lib/today";
+import { yearlyReminders } from "@/lib/reminders/reminders";
 import { BusinessGauge } from "@/components/BusinessGauge";
 import { OdometerDigits } from "@/components/OdometerDigits";
 import { RecentTrips } from "@/components/TripList";
@@ -68,6 +69,7 @@ export default async function Home() {
   const fyLabel = financialYear(today).label;
   // Same figures as /reports: one rounding, GST credit only when registered, depreciation included.
   const report = buildFyReport({ trips, expenses, vehicle, settings, logbookPeriods: periods, fyOdometers, fyLabel, today });
+  const reminders = yearlyReminders({ today, fyOdometers, gstRegistered: settings.gstRegistered });
   const source = report.businessUseSource;
   const km = fyKmTotals(trips, fyLabel);
   const odo = currentOdometer(trips, vehicle.odoOpen);
@@ -87,6 +89,16 @@ export default async function Home() {
   return (
     <main className={`${pageCls} grid gap-4.5 md:gap-5 md:grid-cols-2 content-start`}>
       <h1 className="sr-only">Dashboard</h1>
+      {reminders.length > 0 ? (
+        <section aria-label="Reminders" className="md:col-span-full grid gap-2">
+          {reminders.map((r) => (
+            <p key={r.id} className="rounded-xl border border-accent bg-surface px-4 py-3 text-sm text-ink">
+              {r.text}
+              {r.href ? <> <Link href={r.href} className="underline">Open</Link></> : null}
+            </p>
+          ))}
+        </section>
+      ) : null}
       {/* Phone-only top row: car + FY chip. */}
       <div className="flex items-center justify-between md:hidden">
         <Link href="/vehicle" className="flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink">
