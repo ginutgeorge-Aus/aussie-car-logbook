@@ -11,6 +11,15 @@ import { TAX_INVOICE_THRESHOLD_CENTS } from "@/lib/tax";
 
 export const dynamic = "force-dynamic";
 
+/** Empty state for the full list or the needs-invoice fix list. */
+function NoExpenses({ fixList }: Readonly<{ fixList: boolean }>) {
+  return fixList ? (
+    <EmptyState title="Nothing to fix" body="Every expense over the tax-invoice threshold has a tax invoice recorded." />
+  ) : (
+    <EmptyState title="No expenses yet" body="Scan a fuel or service receipt above — the details fill in for you to check." />
+  );
+}
+
 /**
  * Expenses: add/scan form, then every expense as cards (phone) / table (desktop).
  * `?filter=needs-invoice` shows only expenses whose GST credit is held back (the
@@ -47,11 +56,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
         ) : null}
       </nav>
       {expenses.length === 0 ? (
-        fixList ? (
-          <EmptyState title="Nothing to fix" body="Every expense over the tax-invoice threshold has a tax invoice recorded." />
-        ) : (
-          <EmptyState title="No expenses yet" body="Scan a fuel or service receipt above — the details fill in for you to check." />
-        )
+        <NoExpenses fixList={fixList} />
       ) : (
         <section aria-label="Expenses">
           <ul className="md:hidden">

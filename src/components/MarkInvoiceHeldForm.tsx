@@ -13,12 +13,12 @@ export function MarkInvoiceHeldForm({
   label,
   className,
   confirmMessage,
-}: {
+}: Readonly<{
   ids: number[];
   label: string;
   className: string;
   confirmMessage?: string;
-}) {
+}>) {
   const { state, pending, onSubmit } = useFormSubmit(markTaxInvoiceHeldAction, { confirmMessage });
   return (
     <form method="post" onSubmit={onSubmit} className="flex flex-col items-end">

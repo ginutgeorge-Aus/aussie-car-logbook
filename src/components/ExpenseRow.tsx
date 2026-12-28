@@ -100,7 +100,7 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
 }
 
 /** Edit + Delete (with confirm) buttons for one expense, plus "Invoice held" when its GST credit is held back. */
-function ExpenseActions({ expense, onEdit, gstRegistered }: { expense: ExpenseRowType; onEdit: () => void; gstRegistered: boolean }) {
+function ExpenseActions({ expense, onEdit, gstRegistered }: Readonly<{ expense: ExpenseRowType; onEdit: () => void; gstRegistered: boolean }>) {
   const del = useFormSubmit(deleteExpenseAction, {
     confirmMessage: `Delete this ${categoryLabel(expense.category).toLowerCase()} expense from ${humanDate(expense.date, { withYear: true })}?`,
   });
@@ -142,7 +142,7 @@ function ReceiptLink({ expense }: { expense: ExpenseRowType }) {
  * One expense, as a phone card (`variant="card"`, an `<li>`) or a desktop table
  * row (`variant="row"`). Edit swaps in the stacked edit form in place.
  */
-export function ExpenseRow({ expense, variant, gstRegistered = true }: { expense: ExpenseRowType; variant: "card" | "row"; gstRegistered?: boolean }) {
+export function ExpenseRow({ expense, variant, gstRegistered = true }: Readonly<{ expense: ExpenseRowType; variant: "card" | "row"; gstRegistered?: boolean }>) {
   const [editing, setEditing] = useState(false);
   const done = () => setEditing(false);
   const edit = () => setEditing(true);
