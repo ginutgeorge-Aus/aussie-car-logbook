@@ -5,7 +5,7 @@ import type { Reminder } from "@/lib/reminders/build";
  * Dashboard banners for time-based reminders (odometer readings, car limit, BAS due date).
  * Renders nothing when the list is empty.
  */
-export function Reminders({ items }: { items: Reminder[] }) {
+export function Reminders({ items }: Readonly<{ items: Reminder[] }>) {
   if (items.length === 0) return null;
   return (
     <section aria-label="Reminders" className="md:col-span-full flex flex-col gap-2">

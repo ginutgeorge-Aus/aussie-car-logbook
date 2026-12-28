@@ -65,3 +65,20 @@ describe("BAS due date reminder", () => {
     expect(ids("2026-10-01", { gstRegistered: false })).not.toContain("bas-due");
   });
 });
+
+describe("reminders around the purchase date", () => {
+  it("skips the closing reading when the car is acquired after that 30 June", () => {
+    expect(ids("2027-06-20", { vehicleSince: "2027-07-15" })).not.toContain("odo-close");
+  });
+  it("skips the car limit warning for a car bought in an earlier FY", () => {
+    expect(ids("2027-07-02", { carLimitConfigured: false, vehicleSince: "2025-03-01" })).not.toContain("car-limit");
+    expect(ids("2027-07-02", { carLimitConfigured: false, vehicleSince: "2027-07-01" })).toContain("car-limit");
+  });
+});
+
+describe("BAS reminder link", () => {
+  it("opens the financial year of the quarter that is due", () => {
+    const r = buildReminders({ ...base, today: "2026-07-05" }).find((x) => x.id === "bas-due");
+    expect(r?.href).toBe("/reports?fy=2025-26");
+  });
+});

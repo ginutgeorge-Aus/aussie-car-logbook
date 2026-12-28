@@ -24,7 +24,7 @@ function daysBetween(a: string, b: string): number {
  *
  * - Opening reading: 1 Jul–31 Aug of the FY, while missing.
  * - Closing reading: from 16 Jun until 30 Jun, then for the FY just ended until 31 Oct, while missing.
- * - Car limit: whenever the current FY has no configured limit.
+ * - Car limit: the current FY has no configured limit and the car was bought in it (or the date is unknown).
  * - BAS: GST-registered only; within 28 days before the due date of the quarter that just ended.
  *
  * @param input today (ISO), the saved FY odometer rows, whether the current FY's car limit is configured, and GST registration.
@@ -57,7 +57,9 @@ export function buildReminders(input: {
   }
 
   const closeSoon =
-    today >= `${fy.endISO.slice(0, 4)}-06-16` && fyOdometers.find((r) => r.fyLabel === fy.label)?.odoClose == null;
+    (!vehicleSince || vehicleSince <= fy.endISO) &&
+    today >= `${fy.endISO.slice(0, 4)}-06-16` &&
+    fyOdometers.find((r) => r.fyLabel === fy.label)?.odoClose == null;
   const closeLate = heldAtPrevEnd && today <= `${fy.startISO.slice(0, 4)}-10-31` && missingFyOdometers(fyOdometers, prevFyLabel, today).close;
   if (closeSoon) {
     out.push({
@@ -73,7 +75,8 @@ export function buildReminders(input: {
     });
   }
 
-  if (!carLimitConfigured) {
+  // The car limit only matters in the FY the car was bought (unknown date: warn anyway).
+  if (!carLimitConfigured && (!vehicleSince || vehicleSince >= fy.startISO)) {
     out.push({
       id: "car-limit",
       text: `The ATO car limit for FY ${fy.label} isn't in this app yet, so the car purchase credit and depreciation can't be worked out. Update to the latest release.`,
@@ -82,14 +85,14 @@ export function buildReminders(input: {
 
   if (gstRegistered) {
     const candidates = [prevFyLabel, fy.label].flatMap((label) =>
-      fyQuarters(label).map((q) => ({ label: q.label, endISO: q.endISO, due: basDueDate(label, q.quarter) })),
+      fyQuarters(label).map((q) => ({ fyLabel: label, label: q.label, endISO: q.endISO, due: basDueDate(label, q.quarter) })),
     );
     const next = candidates.find((q) => q.endISO < today && daysBetween(today, q.due) >= 0 && daysBetween(today, q.due) <= 28);
     if (next) {
       out.push({
         id: "bas-due",
         text: `Your BAS for ${next.label} is due ${next.due}. Check the figures on Reports.`,
-        href: "/reports",
+        href: `/reports?fy=${next.fyLabel}`,
       });
     }
   }
