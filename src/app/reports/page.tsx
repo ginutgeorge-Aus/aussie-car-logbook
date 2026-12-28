@@ -165,6 +165,25 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         </section>
       )}
 
+      <section aria-labelledby="export-h" className={`${cardCls} py-2 no-print`}>
+        <h3 id="export-h" className={`${eyebrowCls} px-5 py-2`}>Export for your tax agent</h3>
+        <p className="px-5 pb-1 text-sm text-muted">
+          Spreadsheets (CSV) and a ZIP of your receipt photos. The ATO wants records kept for 5 years, so keep a copy.
+        </p>
+        {[
+          { scope: `FY ${activeFy}`, q: `?fy=${activeFy}` },
+          { scope: "All years", q: "" },
+        ].map(({ scope, q }) => (
+          <p key={scope} className="px-5 py-2 text-[15px] flex flex-wrap gap-x-4 gap-y-1 border-t border-rule">
+            <span className="font-medium w-24">{scope}</span>
+            <a className="underline" href={`/export/expenses.csv${q}`}>Expenses</a>
+            <a className="underline" href={`/export/trips.csv${q}`}>Trips</a>
+            <a className="underline" href={`/export/bas.csv${q}`}>BAS quarters</a>
+            <a className="underline" href={`/export/receipts.zip${q}`}>Receipts (ZIP)</a>
+          </p>
+        ))}
+      </section>
+
       <p className="text-xs text-muted">Estimates for record-keeping. Confirm figures with your accountant.</p>
     </main>
   );
