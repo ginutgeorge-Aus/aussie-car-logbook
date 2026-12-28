@@ -7,6 +7,7 @@ import { TripFields } from "@/components/TripFields";
 import { useFormSubmit } from "@/components/useFormSubmit";
 import { PlusIcon } from "@/components/icons";
 import { btnPrimary, cardCls, eyebrowCls } from "@/components/ui";
+import { carryOverOdo } from "@/lib/logbook/quickEntry";
 import { todayIso } from "@/lib/today";
 
 /** What the form needs to know about the previous trip to speed up entry. */
@@ -37,28 +38,33 @@ function setField(form: HTMLFormElement, name: string, value: string | number | 
  * Quick entry: odometer start carries over from the last trip, reasons autocomplete
  * from past trips, and "Repeat last trip" copies the last trip's reason, type and distance.
  */
-export function TripForm({ quick }: { quick: TripQuickEntry }) {
+export function TripForm({ quick }: Readonly<{ quick: TripQuickEntry }>) {
   const [added, setAdded] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const autoEnd = useRef<string | undefined>(undefined);
   const { state, pending, onSubmit } = useFormSubmit(createTripAction, {
     onSuccess: (form) => {
       form.reset();
+      autoEnd.current = undefined;
       setAdded(true);
     },
   });
 
   // Carry-over changed (a trip was saved, edited or deleted): refresh the odometer
-  // start only if the user hasn't typed their own value, so a half-typed trip survives.
+  // fields only where the user hasn't typed their own value, so a half-typed trip survives.
   const prevOdo = useRef(quick.nextOdoStart);
   useEffect(() => {
     const form = formRef.current;
     const prev = prevOdo.current;
     prevOdo.current = quick.nextOdoStart;
     if (!form || quick.nextOdoStart === prev) return;
-    const el = form.elements.namedItem("odoStart");
-    if (el instanceof HTMLInputElement && (el.value === "" || el.value === String(prev))) {
-      el.value = quick.nextOdoStart === undefined ? "" : String(quick.nextOdoStart);
-    }
+    const start = form.elements.namedItem("odoStart");
+    const end = form.elements.namedItem("odoEnd");
+    if (!(start instanceof HTMLInputElement) || !(end instanceof HTMLInputElement)) return;
+    const next = carryOverOdo({ start: start.value, end: end.value }, prev, quick.nextOdoStart, autoEnd.current);
+    if (autoEnd.current !== undefined && end.value === autoEnd.current) autoEnd.current = next.end;
+    start.value = next.start;
+    end.value = next.end;
   }, [quick.nextOdoStart]);
   const errs = state.ok ? {} : (state.fieldErrors ?? {});
 
@@ -74,6 +80,7 @@ export function TripForm({ quick }: { quick: TripQuickEntry }) {
     if (nextOdoStart !== undefined) {
       setField(form, "odoStart", nextOdoStart);
       setField(form, "odoEnd", nextOdoStart + last.km);
+      autoEnd.current = String(nextOdoStart + last.km);
     }
     setAdded(false);
   }

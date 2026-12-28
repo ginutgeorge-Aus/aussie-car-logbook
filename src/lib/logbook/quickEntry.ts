@@ -48,3 +48,24 @@ export function recentPurposes(trips: readonly TripRow[], limit = 20): string[] 
   }
   return out;
 }
+
+/**
+ * Applies a changed odometer carry-over to the add form. A start the user typed is
+ * left alone; an end filled by "Repeat last trip" moves with the start.
+ * @param fields current odometer input values
+ * @param prev the old carry-over
+ * @param next the new carry-over
+ * @param autoEnd the end value "Repeat last trip" filled in, if any
+ * @returns the values the inputs should now hold
+ */
+export function carryOverOdo(
+  fields: Readonly<{ start: string; end: string }>,
+  prev: number | undefined,
+  next: number | undefined,
+  autoEnd: string | undefined,
+): { start: string; end: string } {
+  if (fields.start !== "" && fields.start !== String(prev)) return { ...fields };
+  const start = next === undefined ? "" : String(next);
+  if (autoEnd === undefined || fields.end !== autoEnd || prev === undefined) return { start, end: fields.end };
+  return { start, end: next === undefined ? "" : String(next + Number(autoEnd) - prev) };
+}

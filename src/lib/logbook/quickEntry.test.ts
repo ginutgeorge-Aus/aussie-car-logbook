@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastTrip, recentPurposes, nextOdoStart } from "./quickEntry";
+import { carryOverOdo, lastTrip, recentPurposes, nextOdoStart } from "./quickEntry";
 import type { TripRow } from "./types";
 
 /** Build a trip row with sensible defaults. */
@@ -48,5 +48,20 @@ describe("recentPurposes", () => {
   it("caps the list", () => {
     const trips = Array.from({ length: 30 }, (_, i) => t({ id: i, date: `2026-07-${String(i + 1).padStart(2, "0")}`, purpose: `P${i}` }));
     expect(recentPurposes(trips, 5)).toHaveLength(5);
+  });
+});
+
+describe("carryOverOdo", () => {
+  it("moves an auto-filled end with the start, keeping the distance", () => {
+    expect(carryOverOdo({ start: "1000", end: "1025" }, 1000, 1100, "1025")).toEqual({ start: "1100", end: "1125" });
+  });
+  it("leaves an end the user typed", () => {
+    expect(carryOverOdo({ start: "1000", end: "1040" }, 1000, 1100, "1025")).toEqual({ start: "1100", end: "1040" });
+  });
+  it("leaves both when the user typed their own start", () => {
+    expect(carryOverOdo({ start: "1005", end: "1025" }, 1000, 1100, "1025")).toEqual({ start: "1005", end: "1025" });
+  });
+  it("clears an auto-filled end when there is no carry-over left", () => {
+    expect(carryOverOdo({ start: "1000", end: "1025" }, 1000, undefined, "1025")).toEqual({ start: "", end: "" });
   });
 });
