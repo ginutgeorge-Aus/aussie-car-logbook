@@ -1,6 +1,13 @@
 // Each rule tested here maps to its ATO source in docs/ato-rules.md.
 import { expect, test, describe, it } from "vitest";
-import { financialYear, basQuarter, fyQuarters, daysHeldInFy, fyLabelOr } from "@/lib/tax/dates";
+import { financialYear, basQuarter, fyQuarters, daysHeldInFy, fyLabelOr, basDueDate } from "@/lib/tax/dates";
+
+test("quarterly BAS due dates: 28 Oct, 28 Feb, 28 Apr, 28 Jul", () => {
+  expect(basDueDate("2026-27", 1)).toBe("2026-10-28");
+  expect(basDueDate("2026-27", 2)).toBe("2027-02-28");
+  expect(basDueDate("2026-27", 3)).toBe("2027-04-28");
+  expect(basDueDate("2026-27", 4)).toBe("2027-07-28");
+});
 
 test("July date is start of new FY", () => {
   expect(financialYear("2024-07-01")).toEqual({ startISO: "2024-07-01", endISO: "2025-06-30", label: "2024-25" });

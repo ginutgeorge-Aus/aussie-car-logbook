@@ -8,6 +8,8 @@ import { formatMoney, humanDate } from "@/lib/format";
 import { FieldError, FormError, useFieldErrors } from "@/components/FieldError";
 import { FuelFields } from "@/components/FuelFields";
 import { useFormSubmit } from "@/components/useFormSubmit";
+import { MarkInvoiceHeldForm } from "@/components/MarkInvoiceHeldForm";
+import { needsTaxInvoice } from "@/lib/expenses/needs-invoice";
 import { btnDanger, btnGhost, btnPrimary, btnSecondary, inputCls, labelCls } from "@/components/ui";
 import type { ExpenseRow as ExpenseRowType } from "@/lib/data/expense";
 import { isValidAbn } from "@/lib/tax/abn";
@@ -22,6 +24,12 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
   const [abn, setAbn] = useState(expense.abn ?? "");
   const [taxInvoice, setTaxInvoice] = useState(expense.taxInvoice);
   const [invoiceTouched, setInvoiceTouched] = useState(false);
+  // "Invoice held" can land while this editor is open; don't save the old value back over it.
+  const [savedTaxInvoice, setSavedTaxInvoice] = useState(expense.taxInvoice);
+  if (expense.taxInvoice !== savedTaxInvoice) {
+    setSavedTaxInvoice(expense.taxInvoice);
+    setTaxInvoice(expense.taxInvoice);
+  }
   const [amount, setAmount] = useState(centsToDollars(expense.amountInclCents));
   const [category, setCategory] = useState(expense.category);
   return (
@@ -97,14 +105,17 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
   );
 }
 
-/** Edit + Delete (with confirm) buttons for one expense. */
-function ExpenseActions({ expense, onEdit }: { expense: ExpenseRowType; onEdit: () => void }) {
+/** Edit + Delete (with confirm) buttons for one expense, plus "Invoice held" when its GST credit is held back. */
+function ExpenseActions({ expense, onEdit, gstRegistered }: Readonly<{ expense: ExpenseRowType; onEdit: () => void; gstRegistered: boolean }>) {
   const del = useFormSubmit(deleteExpenseAction, {
     confirmMessage: `Delete this ${categoryLabel(expense.category).toLowerCase()} expense from ${humanDate(expense.date, { withYear: true })}?`,
   });
   return (
     <div className="flex flex-col items-end">
       <div className="flex">
+        {gstRegistered && needsTaxInvoice(expense) ? (
+          <MarkInvoiceHeldForm ids={[expense.id]} label="Invoice held" className={btnGhost} />
+        ) : null}
         <button type="button" onClick={onEdit} className={btnGhost}>Edit</button>
         <form method="post" onSubmit={del.onSubmit}>
           <input type="hidden" name="id" value={expense.id} />
@@ -137,7 +148,7 @@ function ReceiptLink({ expense }: { expense: ExpenseRowType }) {
  * One expense, as a phone card (`variant="card"`, an `<li>`) or a desktop table
  * row (`variant="row"`). Edit swaps in the stacked edit form in place.
  */
-export function ExpenseRow({ expense, variant }: { expense: ExpenseRowType; variant: "card" | "row" }) {
+export function ExpenseRow({ expense, variant, gstRegistered = true }: Readonly<{ expense: ExpenseRowType; variant: "card" | "row"; gstRegistered?: boolean }>) {
   const [editing, setEditing] = useState(false);
   const done = () => setEditing(false);
   const edit = () => setEditing(true);
@@ -159,7 +170,7 @@ export function ExpenseRow({ expense, variant }: { expense: ExpenseRowType; vari
             <div className="flex flex-col items-end">
               <span className="font-mono text-[15px] font-medium">{formatMoney(expense.amountInclCents)}</span>
               <span className="font-mono text-xs text-muted">GST {formatMoney(expense.gstCents)}</span>
-              <ExpenseActions expense={expense} onEdit={edit} />
+              <ExpenseActions expense={expense} onEdit={edit} gstRegistered={gstRegistered} />
             </div>
           </div>
         )}
@@ -185,7 +196,7 @@ export function ExpenseRow({ expense, variant }: { expense: ExpenseRowType; vari
       <td className="border-b border-rule px-3 py-1.5 text-right font-mono">{formatMoney(expense.amountInclCents)}</td>
       <td className="border-b border-rule px-3 py-1.5 text-right font-mono text-muted">{formatMoney(expense.gstCents)}</td>
       <td className="border-b border-rule px-3 py-1.5"><ReceiptLink expense={expense} /></td>
-      <td className="border-b border-rule px-3 py-1.5"><ExpenseActions expense={expense} onEdit={edit} /></td>
+      <td className="border-b border-rule px-3 py-1.5"><ExpenseActions expense={expense} onEdit={edit} gstRegistered={gstRegistered} /></td>
     </tr>
   );
 }
