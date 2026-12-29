@@ -24,6 +24,12 @@ function ExpenseEditForm({ expense, onDone }: { expense: ExpenseRowType; onDone:
   const [abn, setAbn] = useState(expense.abn ?? "");
   const [taxInvoice, setTaxInvoice] = useState(expense.taxInvoice);
   const [invoiceTouched, setInvoiceTouched] = useState(false);
+  // "Invoice held" can land while this editor is open; don't save the old value back over it.
+  const [savedTaxInvoice, setSavedTaxInvoice] = useState(expense.taxInvoice);
+  if (expense.taxInvoice !== savedTaxInvoice) {
+    setSavedTaxInvoice(expense.taxInvoice);
+    setTaxInvoice(expense.taxInvoice);
+  }
   const [amount, setAmount] = useState(centsToDollars(expense.amountInclCents));
   const [category, setCategory] = useState(expense.category);
   return (

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 /** Empty state for the full list or the needs-invoice fix list. */
 function NoExpenses({ fixList }: Readonly<{ fixList: boolean }>) {
   return fixList ? (
-    <EmptyState title="Nothing to fix" body="Every expense over the tax-invoice threshold has a tax invoice recorded." />
+    <EmptyState title="Nothing to fix" body="No expense needs a tax invoice to release its GST credit." />
   ) : (
     <EmptyState title="No expenses yet" body="Scan a fuel or service receipt above — the details fill in for you to check." />
   );
@@ -30,10 +30,10 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   if (!vehicle) return <NeedsVehicle />;
 
   const sp = await searchParams;
-  const fixList = sp.filter === "needs-invoice";
   const all = await listExpenses();
   // Not GST-registered: no BAS credits, so nothing is held back (matches the Reports page).
   const { gstRegistered } = await getSettings();
+  const fixList = gstRegistered && sp.filter === "needs-invoice";
   const missing = gstRegistered ? all.filter(needsTaxInvoice) : [];
   const expenses = fixList ? missing : all;
 
@@ -41,20 +41,22 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
     <main className={`${pageCls} flex flex-col gap-5`}>
       <PageHeader title="Expenses" />
       <ExpenseForm />
-      <nav aria-label="Filter expenses" className="flex flex-wrap items-center gap-3 text-sm">
-        <a href="/expenses" aria-current={fixList ? undefined : "page"} className={fixList ? "underline" : "font-medium"}>All</a>
-        <a href="/expenses?filter=needs-invoice" aria-current={fixList ? "page" : undefined} className={fixList ? "font-medium" : "underline"}>
-          Over {formatMoney(TAX_INVOICE_THRESHOLD_CENTS)} without tax invoice ({missing.length})
-        </a>
-        {fixList && missing.length > 0 && missing.length <= 90 ? (
-          <MarkInvoiceHeldForm
-            ids={missing.map((e) => e.id)}
-            label={`Mark all ${missing.length} as invoice held`}
-            className={btnSecondary}
-            confirmMessage={`Record a tax invoice as held for all ${missing.length} expenses? Only do this if you really have the invoices.`}
-          />
-        ) : null}
-      </nav>
+      {gstRegistered ? (
+        <nav aria-label="Filter expenses" className="flex flex-wrap items-center gap-3 text-sm">
+          <a href="/expenses" aria-current={fixList ? undefined : "page"} className={fixList ? "underline" : "font-medium"}>All</a>
+          <a href="/expenses?filter=needs-invoice" aria-current={fixList ? "page" : undefined} className={fixList ? "font-medium" : "underline"}>
+            Over {formatMoney(TAX_INVOICE_THRESHOLD_CENTS)} without tax invoice ({missing.length})
+          </a>
+          {fixList && missing.length > 0 && missing.length <= 90 ? (
+            <MarkInvoiceHeldForm
+              ids={missing.map((e) => e.id)}
+              label={`Mark all ${missing.length} as invoice held`}
+              className={btnSecondary}
+              confirmMessage={`Record a tax invoice as held for all ${missing.length} expenses? Only do this if you really have the invoices.`}
+            />
+          ) : null}
+        </nav>
+      ) : null}
       {expenses.length === 0 ? (
         <NoExpenses fixList={fixList} />
       ) : (
