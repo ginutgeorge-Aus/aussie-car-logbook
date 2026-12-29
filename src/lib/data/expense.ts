@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { expense, vehicle } from "@/db/schema";
 import { deleteReceipt } from "@/lib/data/receipts";
@@ -55,6 +55,13 @@ export async function updateExpense(
   }
   // The row now points at the new receipt; the replaced object is unreachable.
   if (oldKey && oldKey !== receiptKey) await deleteReceipt(oldKey).catch(() => {});
+}
+
+/** Records that a tax invoice is held for each of the given expense ids (no other fields change). */
+export async function markTaxInvoiceHeld(ids: number[]): Promise<void> {
+  if (ids.length === 0) return;
+  const db = await getDb();
+  await db.update(expense).set({ taxInvoice: true }).where(inArray(expense.id, ids));
 }
 
 export async function deleteExpense(id: number): Promise<void> {
