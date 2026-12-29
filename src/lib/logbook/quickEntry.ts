@@ -26,7 +26,7 @@ export function lastTrip(trips: readonly TripRow[]): TripRow | null {
  * @returns the highest odometer end in km, or undefined when there are no trips
  */
 export function nextOdoStart(trips: readonly TripRow[]): number | undefined {
-  return trips.length === 0 ? undefined : Math.max(...trips.map((t) => t.odoEnd));
+  return trips.length === 0 ? undefined : trips.reduce((max, t) => Math.max(max, t.odoEnd), 0);
 }
 
 /**
