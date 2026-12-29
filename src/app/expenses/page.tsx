@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getVehicle } from "@/lib/data/vehicle";
 import { listExpenses } from "@/lib/data/expense";
 import { getSettings } from "@/lib/data/settings";
@@ -6,7 +7,7 @@ import { ExpenseRow } from "@/components/ExpenseRow";
 import { MarkInvoiceHeldForm } from "@/components/MarkInvoiceHeldForm";
 import { EmptyState, NeedsVehicle, PageHeader, btnSecondary, cardCls, pageCls } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
-import { needsTaxInvoice } from "@/lib/expenses/needs-invoice";
+import { MAX_BULK_IDS, needsTaxInvoice } from "@/lib/expenses/needs-invoice";
 import { TAX_INVOICE_THRESHOLD_CENTS } from "@/lib/tax";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,27 @@ function NoExpenses({ fixList }: Readonly<{ fixList: boolean }>) {
   );
 }
 
+/** All / needs-invoice filter links, plus the bulk "invoice held" button on the fix list. */
+function ExpenseFilters({ fixList, missingIds }: Readonly<{ fixList: boolean; missingIds: number[] }>) {
+  const count = missingIds.length;
+  return (
+    <nav aria-label="Filter expenses" className="flex flex-wrap items-center gap-3 text-sm">
+      <Link href="/expenses" aria-current={fixList ? undefined : "page"} className={fixList ? "underline" : "font-medium"}>All</Link>
+      <Link href="/expenses?filter=needs-invoice" aria-current={fixList ? "page" : undefined} className={fixList ? "font-medium" : "underline"}>
+        Over {formatMoney(TAX_INVOICE_THRESHOLD_CENTS)} without tax invoice ({count})
+      </Link>
+      {fixList && count > 0 && count <= MAX_BULK_IDS ? (
+        <MarkInvoiceHeldForm
+          ids={missingIds}
+          label={`Mark all ${count} as invoice held`}
+          className={btnSecondary}
+          confirmMessage={`Record a tax invoice as held for all ${count} expenses? Only do this if you really have the invoices.`}
+        />
+      ) : null}
+    </nav>
+  );
+}
+
 /**
  * Expenses: add/scan form, then every expense as cards (phone) / table (desktop).
  * `?filter=needs-invoice` shows only expenses whose GST credit is held back (the
@@ -30,9 +52,8 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   if (!vehicle) return <NeedsVehicle />;
 
   const sp = await searchParams;
-  const all = await listExpenses();
   // Not GST-registered: no BAS credits, so nothing is held back (matches the Reports page).
-  const { gstRegistered } = await getSettings();
+  const [all, { gstRegistered }] = await Promise.all([listExpenses(), getSettings()]);
   const fixList = gstRegistered && sp.filter === "needs-invoice";
   const missing = gstRegistered ? all.filter(needsTaxInvoice) : [];
   const expenses = fixList ? missing : all;
@@ -41,22 +62,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
     <main className={`${pageCls} flex flex-col gap-5`}>
       <PageHeader title="Expenses" />
       <ExpenseForm />
-      {gstRegistered ? (
-        <nav aria-label="Filter expenses" className="flex flex-wrap items-center gap-3 text-sm">
-          <a href="/expenses" aria-current={fixList ? undefined : "page"} className={fixList ? "underline" : "font-medium"}>All</a>
-          <a href="/expenses?filter=needs-invoice" aria-current={fixList ? "page" : undefined} className={fixList ? "font-medium" : "underline"}>
-            Over {formatMoney(TAX_INVOICE_THRESHOLD_CENTS)} without tax invoice ({missing.length})
-          </a>
-          {fixList && missing.length > 0 && missing.length <= 90 ? (
-            <MarkInvoiceHeldForm
-              ids={missing.map((e) => e.id)}
-              label={`Mark all ${missing.length} as invoice held`}
-              className={btnSecondary}
-              confirmMessage={`Record a tax invoice as held for all ${missing.length} expenses? Only do this if you really have the invoices.`}
-            />
-          ) : null}
-        </nav>
-      ) : null}
+      {gstRegistered ? <ExpenseFilters fixList={fixList} missingIds={missing.map((e) => e.id)} /> : null}
       {expenses.length === 0 ? (
         <NoExpenses fixList={fixList} />
       ) : (

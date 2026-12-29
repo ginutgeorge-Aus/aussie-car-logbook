@@ -1,5 +1,6 @@
 "use server";
 
+import { parseInvoiceIds } from "@/lib/expenses/needs-invoice";
 import { revalidatePath } from "next/cache";
 import { parseVehicleForm, parseTripForm, parseLogbookPeriodForm, parseLogbookPeriodOdometerForm, parseLogbookPeriodNominatedFyForm, parseVehicleFyOdometerForm } from "@/lib/logbook/parse";
 import { createLogbookPeriod, deleteLogbookPeriod, getLogbookPeriod, updateLogbookPeriodNominatedFy, updateLogbookPeriodOdometer } from "@/lib/data/logbookPeriod";
@@ -220,8 +221,8 @@ export async function updateExpenseAction(id: number, _prev: ActionResult, fd: F
  * Used by the fix list for one row or all rows; ids are capped to keep the D1 query small.
  */
 export async function markTaxInvoiceHeldAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
-  const ids = fd.getAll("id").map(Number).filter((n) => Number.isInteger(n) && n > 0);
-  if (ids.length === 0 || ids.length > 90) return { ok: false, error: "Invalid expense selection." };
+  const ids = parseInvoiceIds(fd.getAll("id"));
+  if (!ids) return { ok: false, error: "Invalid expense selection." };
   try {
     await markTaxInvoiceHeld(ids);
   } catch (e) {

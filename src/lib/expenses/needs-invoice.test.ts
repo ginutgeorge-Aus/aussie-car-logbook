@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { needsTaxInvoice } from "./needs-invoice";
+import { needsTaxInvoice, parseInvoiceIds } from "./needs-invoice";
 
 const base = { amountInclCents: 10000, gstCents: 909, taxInvoice: false };
 
@@ -18,5 +18,15 @@ describe("needsTaxInvoice", () => {
   });
   it("does not flag GST-free expenses", () => {
     expect(needsTaxInvoice({ ...base, gstCents: 0 })).toBe(false);
+  });
+});
+
+describe("parseInvoiceIds", () => {
+  it("keeps unique positive integers", () => {
+    expect(parseInvoiceIds(["3", "3", "4", "x", "-1", "1.5"])).toEqual([3, 4]);
+  });
+  it("rejects an empty or over-sized selection", () => {
+    expect(parseInvoiceIds([])).toBeNull();
+    expect(parseInvoiceIds(Array.from({ length: 91 }, (_, i) => i + 1))).toBeNull();
   });
 });
