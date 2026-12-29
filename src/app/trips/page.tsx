@@ -2,6 +2,7 @@ import { getVehicle } from "@/lib/data/vehicle";
 import { listTrips } from "@/lib/data/trip";
 import { listLogbookPeriods } from "@/lib/data/logbookPeriod";
 import { filterTripsByFy, fyKmTotals, logbookFyLabels, logbookPeriodBusinessPctBps, logbookPeriodUse, resolveBusinessUse } from "@/lib/logbook/compute";
+import { lastTrip, nextOdoStart, recentPurposes } from "@/lib/logbook/quickEntry";
 import { businessPctBps, financialYear, formatBusinessPct, fyLabelOr, logbookValidity } from "@/lib/tax";
 import { todayIso } from "@/lib/today";
 import { formatKm } from "@/lib/format";
@@ -29,6 +30,12 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
   const km = fyKmTotals(trips, activeFy);
   const businessUse = resolveBusinessUse({ trips, periods, fyLabel: activeFy, today });
   const pct = formatBusinessPct(businessPctBps(businessUse.ratio));
+  const prev = lastTrip(trips);
+  const quick = {
+    nextOdoStart: nextOdoStart(trips),
+    last: prev ? { purpose: prev.purpose, isBusiness: prev.isBusiness, km: prev.odoEnd - prev.odoStart } : null,
+    purposes: recentPurposes(trips),
+  };
   const periodViews = periods.map((p) => {
     const { firstFy, lastFy } = logbookValidity(p);
     const use = logbookPeriodUse(trips, p);
@@ -82,7 +89,7 @@ export default async function TripsPage({ searchParams }: PageProps<"/trips">) {
         )}
       </section>
 
-      <TripForm />
+      <TripForm quick={quick} />
 
       {fyTrips.length === 0 ? (
         <EmptyState title={`No trips in FY ${activeFy} yet`} body="Log a trip above — start and end odometer, and whether it was for work." />
