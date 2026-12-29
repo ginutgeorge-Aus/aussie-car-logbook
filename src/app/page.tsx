@@ -6,7 +6,9 @@ import { getSettings } from "@/lib/data/settings";
 import { listLogbookPeriods } from "@/lib/data/logbookPeriod";
 import { listVehicleFyOdometers } from "@/lib/data/vehicleFyOdometer";
 import { currentOdometer, fyKmTotals, filterTripsByFy } from "@/lib/logbook/compute";
-import { financialYear } from "@/lib/tax";
+import { financialYear, CAR_LIMIT_CENTS } from "@/lib/tax";
+import { buildReminders } from "@/lib/reminders/build";
+import { Reminders } from "@/components/Reminders";
 import { buildFyReport } from "@/lib/reports/build";
 import { formatKm, formatMoney, formatMoneyWhole, fyShort } from "@/lib/format";
 import { todayIso } from "@/lib/today";
@@ -74,6 +76,13 @@ export default async function Home() {
   const fyTotalCents = filterTripsByFy(expenses, fyLabel).reduce((s, e) => s + e.amountInclCents, 0);
   const gstCreditCents = report.bas.totalGstCreditCents;
   const deductionCents = report.annual.totalDeductionCents;
+  const reminders = buildReminders({
+    today,
+    fyOdometers,
+    gstRegistered: settings.gstRegistered,
+    vehicleSince: vehicle.purchaseDate,
+    carLimitConfigured: CAR_LIMIT_CENTS[fyLabel] !== undefined,
+  });
   const recent = trips.slice(0, 5);
   const carName = `${vehicle.make} ${vehicle.model}${vehicle.rego ? ` · ${vehicle.rego}` : ""}`;
   const fyChip = `FY ${fyShort(fyLabel)}`;
@@ -87,6 +96,7 @@ export default async function Home() {
   return (
     <main className={`${pageCls} grid gap-4.5 md:gap-5 md:grid-cols-2 content-start`}>
       <h1 className="sr-only">Dashboard</h1>
+      <Reminders items={reminders} />
       {/* Phone-only top row: car + FY chip. */}
       <div className="flex items-center justify-between md:hidden">
         <Link href="/vehicle" className="flex min-h-11 items-center gap-2 text-[15px] font-medium text-ink">
